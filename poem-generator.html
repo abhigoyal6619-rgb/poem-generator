@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Poem Generator by Abhi 💖</title>
+<style>
+  body { 
+    font-family: 'Arial', sans-serif; 
+    background: linear-gradient(135deg, #fff0f5 0%, #ffe4e9 100%);
+    text-align: center; 
+    padding: 50px;
+    min-height: 100vh;
+    margin: 0;
+  }
+  .container {
+    max-width: 600px;
+    margin: 0 auto;
+    background: white;
+    padding: 40px;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+  }
+  h1 { color: #800040; margin-bottom: 30px; }
+  input { 
+    font-size: 16px; 
+    padding: 12px; 
+    margin: 8px 0; 
+    width: 100%; 
+    box-sizing: border-box;
+    border: 2px solid #ffb6c1;
+    border-radius: 8px;
+    transition: border-color 0.3s;
+  }
+  input:focus {
+    outline: none;
+    border-color: #ff69b4;
+  }
+  button { 
+    font-size: 18px; 
+    padding: 15px 40px; 
+    margin: 20px 0; 
+    background: linear-gradient(135deg, #ff69b4 0%, #ff1493 100%);
+    color: white;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    font-weight: bold;
+  }
+  button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(255,20,147,0.3);
+  }
+  button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+  }
+  #poem { 
+    margin-top: 30px; 
+    font-size: 18px; 
+    color: #800040; 
+    white-space: pre-line; 
+    line-height: 1.8;
+    text-align: left;
+    padding: 20px;
+    background: #fff9fc;
+    border-radius: 10px;
+    border-left: 4px solid #ff69b4;
+  }
+  .loading {
+    color: #ff69b4;
+    font-style: italic;
+  }
+  .error {
+    color: #dc143c;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Poem Generator by Abhi 💖</h1>
+  <input id="name" placeholder="Her Name" required><br>
+  <input id="mood" placeholder="Mood (romantic, playful, sweet...)" required><br>
+  <input id="memory" placeholder="Favorite Memory" required><br>
+  <input id="things" placeholder="Favorite Things (comma separated)" required><br>
+  <button onclick="generatePoem()">Generate Poem ✨</button>
+  <div id="poem"></div>
+</div>
+
+<script>
+async function generatePoem() {
+  const name = document.getElementById('name').value;
+  const mood = document.getElementById('mood').value;
+  const memory = document.getElementById('memory').value;
+  const things = document.getElementById('things').value;
+  
+  if (!name || !mood || !memory || !things) {
+    document.getElementById('poem').innerHTML = '<span class="error">Please fill in all fields! 💫</span>';
+    return;
+  }
+  
+  const button = document.querySelector('button');
+  const poemDiv = document.getElementById('poem');
+  
+  button.disabled = true;
+  poemDiv.innerHTML = '<span class="loading">Crafting your poem... ✨</span>';
+  
+  const prompt = `Write a short, heartfelt ${mood} poem for ${name}. Base it on this memory: "${memory}". Include references to these favorite things: ${things}. Make it personal, warm, and sincere. Keep it between 8-12 lines.`;
+  
+  try {
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 1000,
+        messages: [
+          { role: "user", content: prompt }
+        ]
+      })
+    });
+    
+    if (!response.ok) {
+      throw new Error(`API error: ${response.status}`);
+    }
+    
+    const data = await response.json();
+    const poem = data.content[0].text;
+    
+    poemDiv.innerHTML = `<strong>For ${name} 💕</strong>\n\n${poem}`;
+  } catch (err) {
+    console.error('Error:', err);
+    poemDiv.innerHTML = '<span class="error">Oops! Something went wrong. Please try again. 💔</span>';
+  } finally {
+    button.disabled = false;
+  }
+}
+
+// Allow Enter key to generate
+document.addEventListener('keypress', function(e) {
+  if (e.key === 'Enter') {
+    generatePoem();
+  }
+});
+</script>
+</body>
+</html>
